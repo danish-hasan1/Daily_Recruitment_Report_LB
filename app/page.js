@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { aggregate, mandatesOf, weekRange, monthRange, lastDate, prettyDate } from '../lib/report';
+import { aggregate, mandatesOf, vendorsOf, weekRange, monthRange, lastDate, prettyDate } from '../lib/report';
 
 const Pri = ({ v }) => (v ? <span className={`pri ${v}`}>{v}</span> : <span className="pri">–</span>);
 const dueText = (d) => (/^\d{4}-/.test(d || '') ? new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) : d || '');
@@ -27,6 +27,7 @@ export default function Home() {
     return [date, date];
   }, [tab, date]);
   const mand = useMemo(() => (snap ? mandatesOf(snap) : []), [snap]);
+  const vend = useMemo(() => (snap && range ? vendorsOf(snap, range[0], range[1]) : []), [snap, range]);
   const rep = useMemo(() => (snap && range ? aggregate(snap, range[0], range[1]) : null), [snap, range]);
   async function logout() { document.cookie = 'lbsess=; Max-Age=0; path=/'; await fetch('/api/login', { method: 'DELETE' }).catch(() => {}); window.location.href = '/'; }
 
@@ -50,7 +51,7 @@ export default function Home() {
               <b style={{ color: 'var(--navy)' }}>{label}</b>
               <span className="meta">Data through {prettyDate(lastDate(snap))} · last updated {fmtTs(data.published_at)}</span>
             </div>
-            <div className="tiles">{rep.funnel.slice(0, 7).map(([n, v]) => (<div className="tile" key={n}><b>{v}</b><span>{n}</span></div>))}</div>
+            <div className="tiles">{rep.funnel.map(([n, v]) => (<div className="tile" key={n}><b>{v}</b><span>{n}</span></div>))}</div>
             <div className="grid">
               <div>
                 <div className="card"><h2>{unit}'s pipeline activity by role</h2><div className="scroll">
@@ -63,6 +64,11 @@ export default function Home() {
                 </div></div>
                 <div className="card"><h2>{unit}'s recruiter performance</h2><div className="scroll"><table><thead><tr><th>Recruiter</th><th className="n">Submissions</th><th className="n">L1 Int</th><th className="n">L2 Int</th><th className="n">Reqs Assigned</th><th className="n">Onboarded</th><th className="n">Client Sub / Int</th></tr></thead>
                   <tbody>{rep.recs.map((x) => (<tr key={x.name}><td>{x.name}</td><td className="n">{x.sub}</td><td className="n">{x.l1}</td><td className="n">{x.l2}</td><td className="n">{x.reqs}</td><td className="n">{x.onb}</td><td className="n">{x.cs} / {x.ci}</td></tr>))}</tbody></table></div></div>
+                <div className="card"><h2>{unit}'s vendor performance</h2><div className="scroll">
+                  {vend.length === 0 ? <div className="empty">No vendor activity recorded for this period.</div> : (
+                    <table><thead><tr><th>Vendor</th><th className="n">Submissions</th><th className="n">L1 Int</th><th className="n">L2 Int</th></tr></thead>
+                      <tbody>{vend.map((x) => (<tr key={x.name}><td>{x.name}</td><td className="n">{x.sub}</td><td className="n">{x.l1}</td><td className="n">{x.l2}</td></tr>))}</tbody></table>)}
+                </div></div>
               </div>
               <div className="card"><h2>Current mandates · due date wise</h2><div className="scroll"><table><thead><tr><th>Role</th><th>Account</th><th>Pri.</th><th>Recruiter</th><th>Due</th><th className="n">Needed</th><th className="n">Onb.</th><th>Status</th></tr></thead>
                 <tbody>{mand.map((m, i) => (<tr key={i}><td>{m.role}</td><td>{m.account}</td><td><Pri v={m.pri} /></td><td>{m.rec}</td><td>{dueText(m.due)}</td><td className="n">{m.needed}</td><td className="n">{m.onboarded}</td><td>{m.status}</td></tr>))}</tbody></table></div></div>
