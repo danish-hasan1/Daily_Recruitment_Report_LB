@@ -5,13 +5,13 @@ export default function Login() {
   async function go(e) {
     e.preventDefault(); setBusy(true); setErr('');
     const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
-    if (r.ok) { window.location.href = '/'; return; }
+    if (r.ok) { window.location.href = '/publish'; return; }
     setErr('Wrong password'); setBusy(false);
   }
   return (
     <form className="login" onSubmit={go}>
-      <h1>Recruitment Report</h1>
-      <p>LatentBridge · enter the password you were given</p>
+      <h1>Admin sign-in</h1>
+      <p>Only needed to update the data. <a href="/">Back to the report</a></p>
       <input type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Password" />
       <button className="btn" disabled={busy || !pw}>Open</button>
       {err && <div className="err">{err}</div>}

@@ -1,18 +1,11 @@
 import { NextResponse } from 'next/server';
 import { readToken, COOKIE } from './lib/auth';
 
+// Reports are open to anyone with the link. Only publishing new data needs the admin password.
 export async function middleware(req) {
-  const { pathname } = req.nextUrl;
   const role = await readToken(req.cookies.get(COOKIE)?.value);
-  const isApi = pathname.startsWith('/api/');
-  if (!role) {
-    if (isApi) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
-    return NextResponse.redirect(new URL('/login', req.url));
-  }
-  if ((pathname.startsWith('/publish') || pathname === '/api/publish') && role !== 'admin') {
-    if (isApi) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
-    return NextResponse.redirect(new URL('/', req.url));
-  }
-  return NextResponse.next();
+  if (role === 'admin') return NextResponse.next();
+  if (req.nextUrl.pathname.startsWith('/api/')) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  return NextResponse.redirect(new URL('/login', req.url));
 }
-export const config = { matcher: ['/((?!_next/|login|api/login|favicon.ico).*)'] };
+export const config = { matcher: ['/publish', '/api/publish'] };

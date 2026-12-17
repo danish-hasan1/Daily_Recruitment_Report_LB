@@ -12,13 +12,12 @@ export default function Home() {
   const [role, setRole] = useState('');
   useEffect(() => {
     fetch('/api/snapshot').then(async (r) => {
-      if (r.status === 401) { window.location.href = '/login'; return; }
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || 'error');
       setData(j);
       if (j.payload) setDate(lastDate(j.payload));
     }).catch((e) => setErr(e.message));
-    fetch('/api/publish', { method: 'OPTIONS' }).then((r) => setRole(r.status === 403 ? 'view' : 'admin')).catch(() => {});
+    fetch('/api/publish', { method: 'OPTIONS' }).then((r) => setRole(r.status === 204 ? 'admin' : 'view')).catch(() => {});
   }, []);
   const snap = data && data.payload;
   const range = useMemo(() => {
@@ -28,7 +27,7 @@ export default function Home() {
     return [date, date];
   }, [tab, date]);
   const rep = useMemo(() => (snap && range ? aggregate(snap, range[0], range[1]) : null), [snap, range]);
-  async function logout() { document.cookie = 'lbsess=; Max-Age=0; path=/'; await fetch('/api/login', { method: 'DELETE' }).catch(() => {}); window.location.href = '/login'; }
+  async function logout() { document.cookie = 'lbsess=; Max-Age=0; path=/'; await fetch('/api/login', { method: 'DELETE' }).catch(() => {}); window.location.href = '/'; }
 
   const label = !range ? '' : tab === 'daily' ? prettyDate(date) : `${prettyDate(range[0])} – ${prettyDate(range[1])}`;
   const unit = tab === 'daily' ? 'Today' : tab === 'weekly' ? 'Week' : 'Month';
@@ -36,8 +35,7 @@ export default function Home() {
     <>
       <header>
         <h1>LATENTBRIDGE · RECRUITMENT REPORT</h1><div className="sp" />
-        {role === 'admin' && <a href="/publish">Update data</a>}
-        <button className="lnk" onClick={logout}>Sign out</button>
+        {role === 'admin' ? (<><a href="/publish">Update data</a><button className="lnk" onClick={logout}>Sign out</button></>) : (<a href="/login">Admin</a>)}
       </header>
       <main>
         {err && <div className="err">{err}</div>}

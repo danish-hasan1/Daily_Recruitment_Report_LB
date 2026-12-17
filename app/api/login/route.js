@@ -7,13 +7,12 @@ export async function POST(req) {
   const s = process.env.SESSION_SECRET;
   const h = await hmac(s, pw);
   const isAdmin = safeEq(h, await hmac(s, process.env.ADMIN_PASSWORD || '\u0000'));
-  const isView = safeEq(h, await hmac(s, process.env.VIEW_PASSWORD || '\u0000'));
-  if (!isAdmin && !isView) {
+  if (!isAdmin) {
     await new Promise((r) => setTimeout(r, 800));
     return NextResponse.json({ error: 'Wrong password' }, { status: 401 });
   }
-  const res = NextResponse.json({ ok: true, role: isAdmin ? 'admin' : 'view' });
-  res.cookies.set(COOKIE, await makeToken(isAdmin ? 'admin' : 'view'), {
+  const res = NextResponse.json({ ok: true, role: 'admin' });
+  res.cookies.set(COOKIE, await makeToken('admin'), {
     httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: 30 * 86400,
   });
   return res;
