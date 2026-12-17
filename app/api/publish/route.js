@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 export async function POST(req) {
   let p;
   try { p = await req.json(); } catch { return NextResponse.json({ error: 'Bad data' }, { status: 400 }); }
-  if (!p || !Array.isArray(p.history) || p.history.length < 10 || !Array.isArray(p.roles) || !Array.isArray(p.mandates)) {
+  if (!p || !Array.isArray(p.history) || p.history.length < 10 || !Array.isArray(p.roles)) {
     return NextResponse.json({ error: 'File does not look like the Daily Recruitment Report (History or roles missing).' }, { status: 400 });
   }
   try {

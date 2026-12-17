@@ -8,4 +8,4 @@ export async function middleware(req) {
   if (req.nextUrl.pathname.startsWith('/api/')) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   return NextResponse.redirect(new URL('/login', req.url));
 }
-export const config = { matcher: ['/publish', '/api/publish'] };
+export const config = { matcher: ['/publish', '/entry', '/roles', '/api/publish', '/api/entry', '/api/roles'] };
