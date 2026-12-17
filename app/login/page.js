@@ -6,7 +6,7 @@ export default function Login() {
     e.preventDefault(); setBusy(true); setErr('');
     const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
     if (r.ok) { window.location.href = '/publish'; return; }
-    setErr('Wrong password'); setBusy(false);
+    const j = await r.json().catch(() => ({})); setErr(r.status === 401 ? 'Wrong password' : (j.error || 'Server error ' + r.status)); setBusy(false);
   }
   return (
     <form className="login" onSubmit={go}>
