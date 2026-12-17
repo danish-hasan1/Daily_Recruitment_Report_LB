@@ -11,7 +11,8 @@ export async function POST(req) {
     const at = await rpc('publish_snapshot', { p_payload: p });
     return NextResponse.json({ ok: true, published_at: at });
   } catch (e) {
-    return NextResponse.json({ error: 'Could not save data' }, { status: 502 });
+    console.error('publish error', e.message);
+    return NextResponse.json({ error: 'Could not save data: ' + e.message }, { status: 502 });
   }
 }
 

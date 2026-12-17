@@ -6,6 +6,7 @@ export async function GET() {
     const data = await rpc('get_snapshot', {});
     return NextResponse.json(data || { payload: null, published_at: null }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
-    return NextResponse.json({ error: 'Could not load data' }, { status: 502 });
+    console.error('snapshot error', e.message);
+    return NextResponse.json({ error: 'Could not load data: ' + e.message }, { status: 502 });
   }
 }
